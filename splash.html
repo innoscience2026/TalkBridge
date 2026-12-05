@@ -44,7 +44,8 @@
   .logo g { transform-box: fill-box; }
   .logo .a { transform-origin: left bottom; animation: pop .6s .1s cubic-bezier(.3, 1.6, .5, 1) both; }
   .logo .b { transform-origin: right bottom; animation: pop .6s .45s cubic-bezier(.3, 1.6, .5, 1) both; }
-  .s3 .logo { width: calc(var(--u) * 46); animation: float 3s ease-in-out infinite; }
+  .s3 { gap: calc(var(--u) * 3.6); }
+  .s3 .logo { width: calc(var(--u) * 38); animation: float 3s ease-in-out infinite; }
   .s3 .logo g { animation: none; }
 
   h1 { font-size: calc(var(--u) * 12); font-weight: 800; letter-spacing: .04em; line-height: 1.2; }
@@ -66,11 +67,12 @@
   .wave i { width: calc(var(--u) * 1.6); height: 100%; border-radius: 99px; background: #fff; animation: beat .8s ease-in-out infinite alternate; }
   @keyframes beat { from { transform: scaleY(.15); opacity: .5; } to { transform: scaleY(1); opacity: 1; } }
 
-  .features { list-style: none; display: flex; flex-direction: column; gap: calc(var(--u) * 3); width: 100%; max-width: calc(var(--u) * 84); }
-  .features li { display: flex; align-items: center; gap: calc(var(--u) * 4); padding: calc(var(--u) * 3.6) calc(var(--u) * 5); border-radius: calc(var(--u) * 5); background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .22); text-align: left; animation: enter .45s ease both; }
+  .features { list-style: none; display: flex; flex-direction: column; gap: calc(var(--u) * 2.4); width: 100%; max-width: calc(var(--u) * 88); }
+  .features li { display: flex; align-items: center; gap: calc(var(--u) * 4); padding: calc(var(--u) * 2.8) calc(var(--u) * 4.5); border-radius: calc(var(--u) * 5); background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .22); text-align: left; animation: enter .45s ease both; }
   .features li:nth-child(1) { animation-delay: 4.8s; }
   .features li:nth-child(2) { animation-delay: 4.98s; }
   .features li:nth-child(3) { animation-delay: 5.16s; }
+  .features li:nth-child(4) { animation-delay: 5.34s; }
   .features .icon { font-size: calc(var(--u) * 7.5); }
   .features b { display: block; font-size: calc(var(--u) * 4.8); line-height: 1.35; }
   .features span.d { display: block; font-size: calc(var(--u) * 3.7); line-height: 1.45; opacity: .8; }
@@ -122,6 +124,7 @@
       <p class="sub" data-t="slogan">开口就能懂</p>
     </div>
     <ul class="features">
+      <li><span class="icon" aria-hidden="true">🧠</span><div><b data-t="f4">语言模型自由选</b><span class="d" data-t="f4d">用自己的 API Key，在线翻译模型随你挑</span></div></li>
       <li><span class="icon" aria-hidden="true">✈️</span><div><b data-t="f1">离线也能翻</b><span class="d" data-t="f1d">下载语言包后，没网照样聊</span></div></li>
       <li><span class="icon" aria-hidden="true">🎙️</span><div><b data-t="f2">听声识人</b><span class="d" data-t="f2d">录入声纹，自动分清谁在说话</span></div></li>
       <li><span class="icon" aria-hidden="true">👥</span><div><b data-t="f3">会议模式</b><span class="d" data-t="f3d">同桌最多 8 人，各看各的语言</span></div></li>
@@ -135,6 +138,7 @@
     name: 'TalkBridge', tagline: 'Face-to-face live translation',
     talk: 'One iPhone between you.<br>Speak your own language.',
     reply: 'Go straight, then turn right.', slogan: 'Just talk. Be understood.',
+    f4: 'Pick your language model', f4d: 'Use your own API key for online translation',
     f1: 'Works offline', f1d: 'Download language packs and chat without a network',
     f2: 'Knows who is speaking', f2d: 'Enroll your voice to tell speakers apart',
     f3: 'Meeting mode', f3d: 'Up to 8 people at a table, each in their own language'
