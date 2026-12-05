@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>同声桥 TalkBridge</title>
+<style>
+  :root { --u: min(1vw, 0.52vh); }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; background-color: #4a2fc4; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; color: #fff; }
+
+  #stage { position: fixed; inset: 0; display: grid; grid-template: 100% / 100%; background: linear-gradient(160deg, #8466f2 0%, #4a2fc4 70%, #35208f 100%); }
+  .layer, .scene { grid-area: 1 / 1; min-height: 0; }
+  .scene {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 5);
+    padding: calc(env(safe-area-inset-top) + 56px) calc(var(--u) * 8) calc(env(safe-area-inset-bottom) + 40px);
+    text-align: center; opacity: 0;
+  }
+
+  /* 背景：漂浮的多语言问候 */
+  .layer { position: relative; overflow: hidden; pointer-events: none; }
+  .word { position: absolute; bottom: -10%; font-weight: 700; opacity: 0; animation: rise linear infinite; }
+  @keyframes rise {
+    0% { transform: translateY(0) rotate(-6deg); opacity: 0; }
+    15%, 75% { opacity: .13; }
+    100% { transform: translateY(-120vh) rotate(8deg); opacity: 0; }
+  }
+
+  /* 三幕时间线：0–1.8s 图标，1.8–4.4s 对话，4.4s 起定格 */
+  .s1 { animation: scene 2s ease both; }
+  .s2 { animation: scene 2.8s 1.8s ease both; }
+  .s3 { animation: enter .5s 4.4s ease both; }
+  @keyframes scene {
+    0% { opacity: 0; transform: scale(.96); }
+    10%, 86% { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: scale(1.06); }
+  }
+  @keyframes enter { from { opacity: 0; transform: translateY(calc(var(--u) * 5)); } to { opacity: 1; transform: none; } }
+  @keyframes pop { from { opacity: 0; transform: scale(.3) translateY(30%); } to { opacity: 1; transform: none; } }
+  @keyframes float { 50% { transform: translateY(-4%); } }
+
+  .logo { width: calc(var(--u) * 66); overflow: visible; filter: drop-shadow(0 calc(var(--u) * 3) calc(var(--u) * 4) rgba(30, 16, 96, .35)); }
+  .logo g { transform-box: fill-box; }
+  .logo .a { transform-origin: left bottom; animation: pop .6s .1s cubic-bezier(.3, 1.6, .5, 1) both; }
+  .logo .b { transform-origin: right bottom; animation: pop .6s .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+  .s3 .logo { width: calc(var(--u) * 46); animation: float 3s ease-in-out infinite; }
+  .s3 .logo g { animation: none; }
+
+  h1 { font-size: calc(var(--u) * 12); font-weight: 800; letter-spacing: .04em; line-height: 1.2; }
+  h2 { font-size: calc(var(--u) * 8.4); font-weight: 800; line-height: 1.35; }
+  .sub { font-size: calc(var(--u) * 4.6); line-height: 1.5; opacity: .85; }
+  .s1 h1 { animation: enter .5s .8s ease both; }
+  .s1 .sub { animation: enter .5s 1s ease both; }
+
+  .chat { width: 100%; max-width: calc(var(--u) * 90); display: flex; flex-direction: column; gap: calc(var(--u) * 4); text-align: left; }
+  .bubble { max-width: 88%; padding: calc(var(--u) * 4) calc(var(--u) * 5); border-radius: calc(var(--u) * 7); box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 6) rgba(30, 16, 96, .3); animation: pop .5s cubic-bezier(.3, 1.4, .5, 1) both; }
+  .bubble p { font-size: calc(var(--u) * 5.6); font-weight: 700; line-height: 1.35; }
+  .bubble small { display: block; margin-top: calc(var(--u) * 1.5); font-size: calc(var(--u) * 4.4); line-height: 1.35; opacity: .75; animation: enter .35s ease both; }
+  .me { align-self: flex-start; background: #fff; color: #3d2699; border-bottom-left-radius: calc(var(--u) * 1.5); transform-origin: left bottom; animation-delay: 2.1s; }
+  .me small { animation-delay: 2.65s; }
+  .you { align-self: flex-end; background: #d8cfff; color: #2b1a75; border-bottom-right-radius: calc(var(--u) * 1.5); transform-origin: right bottom; animation-delay: 3.1s; }
+  .you small { animation-delay: 3.6s; }
+
+  .wave { display: flex; align-items: center; gap: calc(var(--u) * 1.4); height: calc(var(--u) * 14); }
+  .wave i { width: calc(var(--u) * 1.6); height: 100%; border-radius: 99px; background: #fff; animation: beat .8s ease-in-out infinite alternate; }
+  @keyframes beat { from { transform: scaleY(.15); opacity: .5; } to { transform: scaleY(1); opacity: 1; } }
+
+  .features { list-style: none; display: flex; flex-direction: column; gap: calc(var(--u) * 3); width: 100%; max-width: calc(var(--u) * 84); }
+  .features li { display: flex; align-items: center; gap: calc(var(--u) * 4); padding: calc(var(--u) * 3.6) calc(var(--u) * 5); border-radius: calc(var(--u) * 5); background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .22); text-align: left; animation: enter .45s ease both; }
+  .features li:nth-child(1) { animation-delay: 4.8s; }
+  .features li:nth-child(2) { animation-delay: 4.98s; }
+  .features li:nth-child(3) { animation-delay: 5.16s; }
+  .features .icon { font-size: calc(var(--u) * 7.5); }
+  .features b { display: block; font-size: calc(var(--u) * 4.8); line-height: 1.35; }
+  .features span.d { display: block; font-size: calc(var(--u) * 3.7); line-height: 1.45; opacity: .8; }
+
+  /* 系统开启“减弱动态效果”：直接显示最后一幕 */
+  @media (prefers-reduced-motion: reduce) {
+    .s1, .s2, .layer { display: none; }
+    .s3, .s3 *, .features li { animation: none !important; opacity: 1; }
+  }
+</style>
+</head>
+<body>
+<main id="stage">
+  <div class="layer" aria-hidden="true"></div>
+
+  <section class="scene s1" aria-hidden="true">
+    <svg class="logo" viewBox="110 150 805 755"><use href="#mark"/></svg>
+    <h1 data-t="name">同声桥</h1>
+    <p class="sub" data-t="tagline">面对面，实时对话翻译</p>
+  </section>
+
+  <section class="scene s2" aria-hidden="true">
+    <h2 data-t="talk">一台 iPhone 放中间<br>各说各的语言</h2>
+    <div class="chat">
+      <div class="bubble me"><p>请问车站怎么走？</p><small>Excuse me, how do I get to the station?</small></div>
+      <div class="bubble you"><p>まっすぐ行って右です。</p><small data-t="reply">直走，然后右转。</small></div>
+    </div>
+    <div class="wave"></div>
+  </section>
+
+  <section class="scene s3">
+    <svg class="logo" viewBox="110 150 805 755" aria-hidden="true">
+      <defs>
+        <g id="mark">
+          <g class="b">
+            <path fill="#d8cfff" d="M560 414H762C844 414 910 480 910 562V666C910 732 867 788 806 807Q818 862 870 899Q780 850 688 814H560C477 814 410 747 410 665V562C410 480 477 414 560 414Z"/>
+            <path fill="none" stroke="#3d2699" stroke-width="28" d="M588 562H810M676 512Q692 535 701 556M758 570C730 660 680 715 590 730M640 570C668 660 720 715 808 730"/>
+          </g>
+          <g class="a">
+            <path fill="#fff" d="M263 154H465C547 154 614 221 614 303V406C614 488 547 554 465 554H336Q244 590 154 639Q205 604 218 547C157 528 114 472 114 406V303C114 221 181 154 263 154Z"/>
+            <path fill="none" stroke="#5b3fd9" stroke-width="52" stroke-linecap="round" stroke-linejoin="round" d="M270 420L322 276Q333 262 344 276L397 420M298 387H368"/>
+          </g>
+        </g>
+      </defs>
+      <use href="#mark"/>
+    </svg>
+    <div>
+      <h1 data-t="name">同声桥</h1>
+      <p class="sub" data-t="slogan">开口就能懂</p>
+    </div>
+    <ul class="features">
+      <li><span class="icon" aria-hidden="true">✈️</span><div><b data-t="f1">离线也能翻</b><span class="d" data-t="f1d">下载语言包后，没网照样聊</span></div></li>
+      <li><span class="icon" aria-hidden="true">🎙️</span><div><b data-t="f2">听声识人</b><span class="d" data-t="f2d">录入声纹，自动分清谁在说话</span></div></li>
+      <li><span class="icon" aria-hidden="true">👥</span><div><b data-t="f3">会议模式</b><span class="d" data-t="f3d">同桌最多 8 人，各看各的语言</span></div></li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(() => {
+  const en = {
+    name: 'TalkBridge', tagline: 'Face-to-face live translation',
+    talk: 'One iPhone between you.<br>Speak your own language.',
+    reply: 'Go straight, then turn right.', slogan: 'Just talk. Be understood.',
+    f1: 'Works offline', f1d: 'Download language packs and chat without a network',
+    f2: 'Knows who is speaking', f2d: 'Enroll your voice to tell speakers apart',
+    f3: 'Meeting mode', f3d: 'Up to 8 people at a table, each in their own language'
+  };
+  const isChinese = (navigator.language || 'zh').toLowerCase().startsWith('zh');
+  if (!isChinese) {
+    document.documentElement.lang = 'en';
+    document.title = 'TalkBridge';
+    document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = en[el.dataset.t]; });
+    document.querySelector('.me p').textContent = 'Excuse me, how do I get to the station?';
+    document.querySelector('.me small').textContent = '请问车站怎么走？';
+  }
+
+  const layer = document.querySelector('.layer');
+  ['你好', 'Hello', 'こんにちは', '안녕하세요', 'Bonjour', 'Hallo', 'Hola', 'Ciao', 'Olá', 'Привет', 'สวัสดี', 'Xin chào']
+    .forEach((text, i) => {
+      const el = document.createElement('span');
+      el.className = 'word';
+      el.textContent = text;
+      el.style.left = `${(i * 37) % 80 + 3}%`;
+      el.style.fontSize = `calc(var(--u) * ${4.5 + (i % 4) * 1.4})`;
+      el.style.animationDuration = `${7 + (i % 5)}s`;
+      el.style.animationDelay = `${-i * 1.3}s`;
+      layer.appendChild(el);
+    });
+
+  const wave = document.querySelector('.wave');
+  for (let i = 0; i < 17; i++) {
+    const bar = document.createElement('i');
+    bar.style.animationDelay = `${-((i * 7) % 11) / 10}s`;
+    wave.appendChild(bar);
+  }
+})();
+</script>
+</body>
+</html>
